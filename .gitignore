@@ -1,0 +1,7 @@
+# Git に入れないファイル（第11回 app-kit）
+.env
+*.key
+keys.txt
+*-backup/
+Thumbs.db
+desktop.ini

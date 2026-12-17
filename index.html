@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅行記録</title>
+  <!-- Tailwind CSS と daisyUI の読み込み -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-base-200 min-h-screen p-4 md:p-8">
+  <div class="max-w-xl mx-auto space-y-6">
+    <header class="text-center">
+      <h1 class="text-3xl font-bold text-primary">旅行記録</h1>
+    </header>
+
+    <!-- 入力フォーム -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title text-lg">新しい旅行を記録する</h2>
+        <form id="travel-form" class="space-y-4">
+          <div class="form-control">
+            <label class="label" for="destination">
+              <span class="label-text">旅行先</span>
+            </label>
+            <input type="text" id="destination" class="input input-bordered w-full" placeholder="例：京都" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label" for="date">
+              <span class="label-text">旅行した日</span>
+            </label>
+            <input type="date" id="date" class="input input-bordered w-full" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label" for="places">
+              <span class="label-text">行った場所</span>
+            </label>
+            <input type="text" id="places" class="input input-bordered w-full" placeholder="例：清水寺、嵐山" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label" for="notes">
+              <span class="label-text">感想</span>
+            </label>
+            <textarea id="notes" class="textarea textarea-bordered w-full" placeholder="旅の感想を入力してください" rows="3" required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">追加する</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 記録一覧 -->
+    <div class="space-y-4">
+      <h2 class="text-xl font-bold">旅行の一覧</h2>
+      <div id="log-list" class="space-y-4">
+        <!-- JavaScriptでここにカードが追加されます -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 保存の名前（キー）はアプリの名前にする
+    const STORAGE_KEY = '旅行記録';
+
+    // 入力フォームと一覧表示エリアの取得
+    const travelForm = document.getElementById('travel-form');
+    const logList = document.getElementById('log-list');
+
+    // LocalStorage（ブラウザの保存領域）からデータを読み込む
+    function loadLogs() {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      return savedData ? JSON.parse(savedData) : [];
+    }
+
+    // LocalStorageにデータを保存する
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    // 画面に一覧を描画する（新しいものが上）
+    function renderLogs() {
+      const logs = loadLogs();
+      logList.innerHTML = '';
+
+      if (logs.length === 0) {
+        logList.innerHTML = '<p class="text-base-content/60 text-center py-4">まだ記録がありません。</p>';
+        return;
+      }
+
+      logs.forEach(log => {
+        const card = document.createElement('div');
+        card.className = 'card bg-base-100 shadow';
+        card.innerHTML = `
+          <div class="card-body">
+            <div class="flex justify-between items-start gap-2">
+              <h3 class="card-title text-lg text-primary">${escapeHtml(log.destination)}</h3>
+              <span class="badge badge-outline">${escapeHtml(log.date)}</span>
+            </div>
+            <p class="text-sm font-semibold text-base-content/70 mt-1">行った場所: ${escapeHtml(log.places)}</p>
+            <p class="text-sm mt-2 whitespace-pre-wrap">${escapeHtml(log.notes)}</p>
+          </div>
+        `;
+        logList.appendChild(card);
+      });
+    }
+
+    // 特殊文字をエスケープして安全に表示する（サニタイズ処理）
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // フォーム送信時の処理（1件を追加する）
+    travelForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const newLog = {
+        destination: document.getElementById('destination').value.trim(),
+        date: document.getElementById('date').value,
+        places: document.getElementById('places').value.trim(),
+        notes: document.getElementById('notes').value.trim()
+      };
+
+      const logs = loadLogs();
+      // 新しいものが上に来るように先頭に追加する
+      logs.unshift(newLog);
+      saveLogs(logs);
+
+      // フォームを空にして再描画する
+      travelForm.reset();
+      renderLogs();
+    });
+
+    // 初期表示
+    renderLogs();
+  </script>
+</body>
+</html>
