@@ -90,21 +90,40 @@
         return;
       }
 
-      logs.forEach(log => {
+      logs.forEach((log, index) => {
         const card = document.createElement('div');
         card.className = 'card bg-base-100 shadow';
         card.innerHTML = `
           <div class="card-body">
             <div class="flex justify-between items-start gap-2">
               <h3 class="card-title text-lg text-primary">${escapeHtml(log.destination)}</h3>
-              <span class="badge badge-outline">${escapeHtml(log.date)}</span>
+              <div class="flex items-center gap-2">
+                <span class="badge badge-outline">${escapeHtml(log.date)}</span>
+                <button type="button" class="btn btn-ghost btn-xs text-error delete-btn">削除</button>
+              </div>
             </div>
             <p class="text-sm font-semibold text-base-content/70 mt-1">行った場所: ${escapeHtml(log.places)}</p>
             <p class="text-sm mt-2 whitespace-pre-wrap">${escapeHtml(log.notes)}</p>
           </div>
         `;
+
+        // 削除ボタンのクリック処理
+        const deleteBtn = card.querySelector('.delete-btn');
+        deleteBtn.addEventListener('click', () => deleteLog(index));
+
         logList.appendChild(card);
       });
+    }
+
+    // 記録を1件削除する
+    function deleteLog(index) {
+      if (!confirm('この記録を削除しますか？')) {
+        return;
+      }
+      const logs = loadLogs();
+      logs.splice(index, 1);
+      saveLogs(logs);
+      renderLogs();
     }
 
     // 特殊文字をエスケープして安全に表示する（サニタイズ処理）
