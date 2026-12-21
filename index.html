@@ -92,18 +92,18 @@
 
       logs.forEach((log, index) => {
         const card = document.createElement('div');
-        card.className = 'card bg-base-100 shadow';
+        card.className = 'card bg-base-100 shadow w-full';
         card.innerHTML = `
-          <div class="card-body">
+          <div class="card-body break-words">
             <div class="flex justify-between items-start gap-2">
-              <h3 class="card-title text-lg text-primary">${escapeHtml(log.destination)}</h3>
-              <div class="flex items-center gap-2">
+              <h3 class="card-title text-lg text-primary min-w-0 flex-1 break-words">${escapeHtml(log.destination)}</h3>
+              <div class="flex items-center gap-2 flex-shrink-0">
                 <span class="badge badge-outline">${escapeHtml(log.date)}</span>
                 <button type="button" class="btn btn-ghost btn-xs text-error delete-btn">削除</button>
               </div>
             </div>
-            <p class="text-sm font-semibold text-base-content/70 mt-1">行った場所: ${escapeHtml(log.places)}</p>
-            <p class="text-sm mt-2 whitespace-pre-wrap">${escapeHtml(log.notes)}</p>
+            <p class="text-sm font-semibold text-base-content/70 mt-1 break-words">行った場所: ${escapeHtml(log.places)}</p>
+            <p class="text-sm mt-2 whitespace-pre-wrap break-words">${escapeHtml(log.notes)}</p>
           </div>
         `;
 
